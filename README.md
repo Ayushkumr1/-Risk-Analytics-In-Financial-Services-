@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Records-1.98M%20Total-10B981?style=flat-square" alt="1.98M Records" />
   <img src="https://img.shields.io/badge/Retained-1.6M%20Rows-238636?style=flat-square" alt="1.6M Retained" />
   <img src="https://img.shields.io/badge/Domain-Financial%20EDA-0F766E?style=flat-square" alt="Financial EDA" />
+  <a href="https://ayushkumr1.github.io/-Risk-Analytics-In-Financial-Services-/"><img src="https://img.shields.io/badge/Live%20Interactive%20Demo-GitHub%20Pages-238636?style=flat-square&logo=githubpages&logoColor=white" alt="Live Interactive Demo" /></a>
 </p>
 
 </div>
