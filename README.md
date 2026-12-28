@@ -1,58 +1,91 @@
-📉 Case Study: Minimizing Credit Risk in Consumer Finance with EDA
-🚀 Project Overview
-In the domain of banking and financial services, the decision to approve a loan is a delicate balance between risk and opportunity.
+<div align="center">
 
-This project focuses on Exploratory Data Analysis (EDA) to identify patterns in consumer loan applications. The goal is to determine which applicants are likely to default (have payment difficulties) and which are safe borrowers. By analyzing client characteristics and previous application history, we can assist the bank in adjusting their loan portfolios—denying risky loans or adjusting interest rates—to minimize financial loss.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:065F46,100:10B981&height=170&section=header&text=Credit%20Risk%20Analytics&fontSize=40&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Minimizing%20Consumer%20Finance%20Default%20Risk%20with%20EDA&descAlignY=62&descSize=16" width="100%" alt="Credit Risk Analytics Banner" />
 
-Shutterstock
+<a href="https://github.com/Ayushkumr1/-Risk-Analytics-In-Financial-Services-">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=34D399&center=true&vCenter=true&width=640&lines=307,511+Loan+Applications+%2B+1.67M+Previous+Records;Distribution-Aware+Imputation+Retained+1.6M+Rows;Balancing+Type+I+%26+Type+II+Lending+Risk" alt="Typing SVG" />
+</a>
 
-🎯 Business Objectives & The "Risk Trade-off"
-The core challenge is handling two types of business risks associated with the decision-making process:
+<p>
+  <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Records-1.98M%20Total-10B981?style=flat-square" alt="1.98M Records" />
+  <img src="https://img.shields.io/badge/Retained-1.6M%20Rows-238636?style=flat-square" alt="1.6M Retained" />
+  <img src="https://img.shields.io/badge/Domain-Financial%20EDA-0F766E?style=flat-square" alt="Financial EDA" />
+</p>
 
-Loss of Business: Rejecting an applicant who would have repaid the loan (Type II Error).
+</div>
 
-Financial Loss: Approving an applicant who eventually defaults (Type I Error).
+---
 
-The Goal: Identify "Driver Variables" behind loan defaults to optimize this decision matrix.
+## Project Overview
 
-🛠️ The Approach
-1. Data Understanding
-We utilized two massive datasets linked by SK_ID_CURR:
+In consumer banking and financial services, loan approval is a high-stakes balance between **risk and opportunity**. This case study applies structured **Exploratory Data Analysis (EDA)** to consumer loan applications and historical borrower records to uncover the **driver variables behind loan defaults** — helping lenders deny high-risk loans or price interest rates accurately to minimize financial loss.
 
-Application Data: 307,511 records containing client demographics, income, and housing data.
+---
 
-Previous Application Data: 1.67M records detailing the client's history with previous loans (Approved, Refused, Cancelled).
+## The Risk Trade-Off
 
-2. Data Cleaning & Strategy (Key Highlights)
-Real-world financial data is rarely clean. A significant portion of this project involved robust data cleaning and missing value imputation strategies:
+| Risk Type | Scenario | Business Impact |
+| :--- | :--- | :--- |
+| **Type I Error** | Approving an applicant who later defaults | Direct **financial loss** |
+| **Type II Error** | Rejecting an applicant who would have repaid | **Opportunity / revenue loss** |
 
-High-Cardinality Missing Value Removal:
+**Objective:** Isolate statistically meaningful borrower and credit-history patterns that optimize this decision matrix.
 
-Decision: Columns with >50% missing values were dropped to reduce noise.
+---
 
-Rationale: Per industrial standards, thresholds between 40-50% are usually the cutoff where imputation introduces too much bias.
+## Datasets & Scale
 
-Action: Dropped columns like AMT_DOWN_PAYMENT and RATE_INTEREST_PRIMARY.
+Linked via `SK_ID_CURR`:
 
-Strategic Imputation: Instead of a blanket "fill-with-zero" approach, we analyzed the distribution of each feature:
+| Dataset | Rows | Contents |
+| :--- | :---: | :--- |
+| **Application Data** | `307,511` | Client demographics, income, housing, and target default indicator |
+| **Previous Application Data** | `1,670,000` | Prior loan history (Approved, Refused, Cancelled) |
 
-AMT_ANNUITY: Filled with Mean (Normal distribution).
+---
 
-AMT_GOODS_PRICE: Filled with Median (Skewed distribution).
+## Data Cleaning & Imputation Strategy
 
-NAME_TYPE_SUITE: Filled with Mode (Categorical data).
+Instead of blindly filling missing values with zeros or dropping incomplete rows, every column was handled according to its **distribution and business meaning**:
 
-CNT_PAYMENT (Term of credit): Filled with Median to avoid outlier influence.
+- **High-Missingness Removal (`>50%` nulls):** Dropped noisy columns (e.g., `AMT_DOWN_PAYMENT`, `RATE_INTEREST_PRIMARY`) following the standard `40–50%` imputation-bias cutoff.
+- **Distribution-Aware Imputation:**
+  - `AMT_ANNUITY` → **Mean** (normal distribution)
+  - `AMT_GOODS_PRICE` → **Median** (skewed distribution)
+  - `CNT_PAYMENT` → **Median** (robust against outliers)
+  - `NAME_TYPE_SUITE` → **Mode** (categorical variable)
 
-3. Exploratory Analysis
-Using Seaborn and Matplotlib, we analyzed univariate and bivariate relationships to see how factors like Income Type, Education, and Previous Credit History correlate with the TARGET variable (Default vs. Non-Default).
+> **Impact:** Retained **1.6 million rows** of historical borrower context for univariate, bivariate, and segmented default analysis.
 
-💻 Tech Stack
-Language: Python 3.x
+---
 
-Libraries: Pandas, NumPy, Matplotlib, Seaborn
+## Tech Stack
 
-Techniques: Data Wrangling, Statistical Imputation, Univariate & Segmented Analysis.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat-square)
+![Seaborn](https://img.shields.io/badge/Seaborn-4C72B0?style=flat-square)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
 
-📊 Key Takeaway
-This case study demonstrates that Data Cleaning is not just a technical task—it is a business decision. By carefully handling missing values in the previous_application dataset, we retained 1.6 million rows of valuable historical context, allowing for a much richer analysis of borrower behavior than if we had simply dropped rows with null values.
+---
+
+## Repository Contents
+
+```text
+-Risk-Analytics-In-Financial-Services-/
+├── risk-analytics-in-banking-financial-services-1.ipynb
+├── Risk Analysis
+└── README.md
+```
+
+---
+
+## Key Takeaway
+
+Data cleaning isn't just preprocessing — **it's a business decision**. Strategic imputation preserved `1.6M` rows of borrower behavior, enabling far richer default-risk profiling than naive row dropping.
+
+Built by **[Ayush Kumar](https://github.com/Ayushkumr1)**.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10B981,100:0D1117&height=100&section=footer" width="100%" alt="Footer Wave" />
