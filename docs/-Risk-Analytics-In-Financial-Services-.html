@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Risk Analytics — Underwriting Policy Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #111315;
+      --surface: #181b1f;
+      --rule: #2a2f35;
+      --ink: #f1f2ee;
+      --muted: #98a29f;
+      --amber: #c88a2e;
+      --brick: #c2410c;
+      --sage: #6fa38c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Instrument Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px; }
+    a { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(200,138,46,.35); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header { border-bottom: 1px solid var(--rule); padding: 16px 0; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 600; color: var(--ink); border: 0; }
+    nav { display: flex; gap: 22px; font-size: 0.92rem; }
+    nav a { color: var(--muted); border: 0; }
+    nav a:hover { color: var(--ink); }
+
+    .brief-top { padding: 48px 0 34px; border-bottom: 1px solid var(--rule); }
+    h1 { font-size: clamp(2.1rem, 4.1vw, 3rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; max-width: 20ch; margin-bottom: 16px; }
+    .lead { max-width: 66ch; color: var(--muted); font-size: 1.02rem; }
+
+    .scale-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 32px; }
+    .scale-strip div { padding: 18px 16px 18px 0; border-right: 1px solid var(--rule); }
+    .scale-strip div:not(:first-child) { padding-left: 20px; }
+    .scale-strip div:last-child { border-right: 0; }
+    .scale-strip span { display: block; font-size: 0.84rem; color: var(--muted); }
+    .scale-strip strong { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 500; }
+
+    section.band { padding: 44px 0; border-bottom: 1px solid var(--rule); }
+    section.band:last-of-type { border-bottom: 0; }
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 8px; }
+    p.sub { color: var(--muted); max-width: 68ch; margin-bottom: 22px; }
+
+    /* Type I / II interactive underwriting panel */
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 22px; }
+    .controls label { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    .controls strong { color: var(--ink); }
+    input[type="range"] { width: 100%; accent-color: var(--amber); }
+    .chart-box { height: 260px; background: var(--surface); border: 1px solid var(--rule); padding: 16px; }
+    .note { margin-top: 14px; font-size: 0.86rem; color: var(--muted); max-width: 72ch; }
+
+    /* Inline accordion ledger */
+    .ledger-row { border-top: 1px solid var(--rule); }
+    .ledger-row:last-child { border-bottom: 1px solid var(--rule); }
+    .ledger-btn {
+      width: 100%; display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 12px; align-items: center;
+      padding: 15px 6px; background: transparent; border: 0; color: var(--ink); text-align: left;
+      font-family: inherit; font-size: 0.95rem; cursor: pointer;
+    }
+    .ledger-btn:hover { background: var(--surface); }
+    .ledger-btn .rule-tag { color: var(--amber); font-weight: 500; }
+    .ledger-btn .dist { color: var(--muted); font-size: 0.88rem; }
+    .ledger-body { display: none; padding: 0 6px 18px; color: var(--muted); max-width: 68ch; font-size: 0.94rem; }
+    .ledger-row.open .ledger-body { display: block; }
+    .ledger-row.open .ledger-btn .toggle { transform: rotate(45deg); }
+    .toggle { font-family: "IBM Plex Mono", monospace; font-size: 1.1rem; color: var(--muted); transition: transform .15s ease; }
+
+    .impact-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .impact-cols h3 { font-size: 1.02rem; margin-bottom: 6px; }
+    .impact-cols p { font-size: 0.92rem; color: var(--muted); }
+
+    footer { border-top: 1px solid var(--rule); padding: 26px 0 36px; font-size: 0.9rem; color: var(--muted); }
+    .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 820px) {
+      .scale-strip, .controls, .impact-cols { grid-template-columns: 1fr; }
+      .scale-strip div { border-right: 0; padding: 14px 0 !important; border-bottom: 1px solid var(--rule); }
+      .scale-strip div:last-child { border-bottom: 0; }
+      .ledger-btn { grid-template-columns: 1fr auto; }
+      .ledger-btn .dist { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <a class="brand" href="#top">Credit Risk Analytics</a>
+      <nav aria-label="Primary">
+        <a href="#tradeoff">Risk trade-off</a>
+        <a href="#imputation">Imputation ledger</a>
+        <a href="#governance">Governance</a>
+        <a href="https://github.com/Ayushkumr1/-Risk-Analytics-In-Financial-Services-" target="_blank" rel="noopener">Source repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="brief-top">
+      <h1>Consumer loan default risk and data retention</h1>
+      <p class="lead">Linked exploratory analysis of 307,511 loan applications and 1.67 million historical borrower records joined on SK_ID_CURR, showing how column-level imputation retains business signal before underwriting decisions.</p>
+      <div class="scale-strip">
+        <div><span>Application data</span><strong>307,511</strong></div>
+        <div><span>Previous applications</span><strong>1.67M</strong></div>
+        <div><span>Rows retained</span><strong style="color:var(--sage);">1.60M</strong></div>
+        <div><span>Null drop cutoff</span><strong style="color:var(--amber);">&gt;50%</strong></div>
+      </div>
+    </section>
+
+    <section class="band" id="tradeoff">
+      <h2>Type I vs. Type II underwriting trade-off</h2>
+      <p class="sub">Approving a borrower who defaults creates direct principal loss (Type I). Declining a borrower who would have repaid loses interest revenue (Type II). Adjust policy strictness to inspect the directional balance across 1,000 applications.</p>
+      <div class="controls">
+        <div>
+          <label for="strSlider"><span>Underwriting strictness</span><strong class="mono" id="strVal">50%</strong></label>
+          <input type="range" id="strSlider" min="10" max="90" value="50" />
+        </div>
+        <div>
+          <label for="loanSlider"><span>Average loan size</span><strong class="mono" id="loanVal">€12,000</strong></label>
+          <input type="range" id="loanSlider" min="3000" max="40000" step="1000" value="12000" />
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="riskChart"></canvas></div>
+      <p class="note">Illustrative directional cost curve per 1,000 hypothetical applications (55% loss-given-default proxy vs 12% foregone lending margin) accompanying the qualitative risk matrix in the repository.</p>
+    </section>
+
+    <section class="band" id="imputation">
+      <h2>Distribution-aware imputation ledger</h2>
+      <p class="sub">Select any column to expand the statistical rationale behind keeping, imputing, or dropping it.</p>
+      <div id="ledger"></div>
+    </section>
+
+    <section class="band" id="governance">
+      <h2>Banking governance and downstream use</h2>
+      <div class="impact-cols">
+        <div><h3>Default exposure control</h3><p>Surfaces borrower income, housing, and prior-refusal signals so lenders can cap limits or request collateral early.</p></div>
+        <div><h3>Risk-based pricing</h3><p>Distinguishes borderline applicants who merit tiered rates instead of blanket declines, limiting Type II revenue loss.</p></div>
+        <div><h3>Audit-ready cleaning</h3><p>Explicit mean, median, mode, and 50% null-cutoff rules make preprocessing traceable during credit-committee review.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Ayush Kumar</span>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="https://github.com/Ayushkumr1/-Risk-Analytics-In-Financial-Services-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://www.linkedin.com/in/ayushkumr" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const rows = [
+      { col: 'AMT_ANNUITY', rule: 'Fill with mean', dist: 'Approximately normal', body: 'Symmetric distribution lets arithmetic mean imputation preserve affordability ratios without shifting center.' },
+      { col: 'AMT_GOODS_PRICE', rule: 'Fill with median', dist: 'Right-skewed', body: 'High-value outliers pull the mean upward; the median keeps typical financed amounts intact.' },
+      { col: 'CNT_PAYMENT', rule: 'Fill with median', dist: 'Outlier-sensitive', body: 'Term lengths include rare long horizons; median imputation protects standard repayment tenure.' },
+      { col: 'NAME_TYPE_SUITE', rule: 'Fill with mode', dist: 'Categorical', body: 'Assigns the dominant companion category without introducing synthetic labels.' },
+      { col: 'AMT_DOWN_PAYMENT', rule: 'Dropped column', dist: '>50% missing', body: 'Exceeds the 40–50% industry threshold where synthetic fills inject excessive bias.' },
+      { col: 'RATE_INTEREST_PRIMARY', rule: 'Dropped column', dist: '>50% missing', body: 'Too sparse for reliable credit-risk comparison across borrower segments.' }
+    ];
+    document.getElementById('ledger').innerHTML = rows.map((r, i) => `
+      <div class="ledger-row${i === 0 ? ' open' : ''}">
+        <button type="button" class="ledger-btn" aria-expanded="${i === 0}">
+          <span class="mono">${r.col}</span>
+          <span class="rule-tag">${r.rule}</span>
+          <span class="dist">${r.dist}</span>
+          <span class="toggle">+</span>
+        </button>
+        <div class="ledger-body">${r.body}</div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.ledger-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.parentElement;
+        const open = row.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    });
+
+    let riskChart;
+    function updateRisk() {
+      const s = Number(document.getElementById('strSlider').value);
+      const loan = Number(document.getElementById('loanSlider').value);
+      document.getElementById('strVal').textContent = s + '%';
+      document.getElementById('loanVal').textContent = '€' + loan.toLocaleString();
+      const t1 = Math.round((100 - s) * 0.0008 * 1000 * loan * 0.55);
+      const t2 = Math.round(s * 0.007 * 1000 * loan * 0.12);
+      if (riskChart) riskChart.destroy();
+      riskChart = new Chart(document.getElementById('riskChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Type I (default loss)', 'Type II (missed margin)', 'Combined exposure'],
+          datasets: [{ label: '€ per 1,000 applications', data: [t1, t2, t1 + t2], backgroundColor: ['#c2410c', '#c88a2e', '#6fa38c'] }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { ticks: { color: '#98a29f' }, grid: { display: false } }, y: { ticks: { color: '#98a29f' }, grid: { color: '#2a2f35' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+    document.getElementById('strSlider').addEventListener('input', updateRisk);
+    document.getElementById('loanSlider').addEventListener('input', updateRisk);
+    updateRisk();
+  </script>
+</body>
+</html>
